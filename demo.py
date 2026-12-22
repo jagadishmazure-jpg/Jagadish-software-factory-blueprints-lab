@@ -1,0 +1,15 @@
+"""Offline demo: fictional NorthHarvest work item through a blueprint."""
+from blueprints_lab.engine import sample_blueprint, InvalidTransition, GuardRejected
+bp=sample_blueprint(); item=bp.new_item("NH-101","Allergen label validation")
+print("start:",item.stage)
+try: bp.move(item,"release")
+except InvalidTransition as e: print("REJECTED invalid jump:",e)
+bp.move(item,"design"); print("moved to:",item.stage)
+try: bp.move(item,"build",{"design_approved":True})
+except GuardRejected as e: print("REJECTED nested incomplete:",e)
+bp.complete_child(item,"draft"); bp.complete_child(item,"review")
+bp.move(item,"build",{"design_approved":True}); print("moved to:",item.stage)
+bp.complete_child(item,"code"); bp.complete_child(item,"unit-tests")
+bp.move(item,"verify"); bp.move(item,"release",{"tests_passed":True}); bp.move(item,"done")
+print("final:",item.stage)
+print("history:", " | ".join(item.history))
